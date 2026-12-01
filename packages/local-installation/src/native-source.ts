@@ -1557,7 +1557,7 @@ async function runNativeSource(
         | undefined;
       const callApplyNativeSource = (
         mode: "local" | "subscription",
-        runtimeName: "claude" | "codex" | "pi",
+        runtimeName: Parameters<typeof applyNativeSource>[2],
         applyOptions: Parameters<typeof applyNativeSource>[3],
         daemonExecutable: string | undefined,
       ) =>
