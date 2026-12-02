@@ -228,6 +228,13 @@ const agentFrames = [
     kind: "runtime_setup",
     ...localCapability,
     runtime: "codex",
+    action: "update",
+  },
+  {
+    type: "execute",
+    kind: "runtime_setup",
+    ...localCapability,
+    runtime: "codex",
     action: "login",
     method: "device",
   },

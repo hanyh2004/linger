@@ -283,6 +283,7 @@ export const runnerGatewayEnvelopeSchema = {
         "runtime_failure_detail",
         "operation_background_wait",
         "dynamic_reasoning_efforts",
+        "runtime_available_version",
         "antigravity_history",
         "antigravity_usage_provider",
         "pi_usage_provider",
@@ -343,6 +344,11 @@ export const runnerGatewayEnvelopeSchema = {
           $ref: "#/$defs/Timestamp",
         },
         version: {
+          type: "string",
+          minLength: 1,
+          maxLength: 120,
+        },
+        available_version: {
           type: "string",
           minLength: 1,
           maxLength: 120,
@@ -2243,7 +2249,14 @@ export const runnerGatewayEnvelopeSchema = {
               enum: ["codex", "claude", "pi", "antigravity"],
             },
             action: {
-              enum: ["status", "install", "login", "submit_code", "cancel"],
+              enum: [
+                "status",
+                "install",
+                "update",
+                "login",
+                "submit_code",
+                "cancel",
+              ],
             },
             method: {
               enum: ["browser", "device"],
@@ -2278,7 +2291,14 @@ export const runnerGatewayEnvelopeSchema = {
               enum: ["codex", "claude", "pi", "antigravity"],
             },
             action: {
-              enum: ["status", "install", "login", "submit_code", "cancel"],
+              enum: [
+                "status",
+                "install",
+                "update",
+                "login",
+                "submit_code",
+                "cancel",
+              ],
             },
             status: {
               $ref: "#/$defs/RuntimeSetupStatus",
@@ -2311,7 +2331,14 @@ export const runnerGatewayEnvelopeSchema = {
               enum: ["codex", "claude", "pi", "antigravity"],
             },
             action: {
-              enum: ["status", "install", "login", "submit_code", "cancel"],
+              enum: [
+                "status",
+                "install",
+                "update",
+                "login",
+                "submit_code",
+                "cancel",
+              ],
             },
             error: {
               $ref: "#/$defs/AgentRunnerError",
