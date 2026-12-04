@@ -98,6 +98,7 @@ import {
   hostBlockerCopy,
   libraryUnavailableCopy,
   loadNoRoomRefusalCopy,
+  memoryInsufficientRefusalCopy,
   modelSourceReadErrorCopy,
 } from "./local-models-copy";
 import { localModelsMessages as m } from "./local-models.messages";
@@ -1120,8 +1121,12 @@ function Library({
   );
   const sections = useMemo(() => buildModelGroups(entries), [entries]);
   const availableCatalog = useMemo(
-    () => [...sections.available, ...sections.unavailable],
-    [sections.available, sections.unavailable],
+    () => [
+      ...sections.available,
+      ...sections.downloadOnly,
+      ...sections.unavailable,
+    ],
+    [sections.available, sections.downloadOnly, sections.unavailable],
   );
   const find = (modelId: string) =>
     entries.find((entry) => entry.model.id === modelId);
@@ -1323,6 +1328,7 @@ function Library({
       (!pendingLoadInFlight &&
         (target.status === "failed" ||
           target.status === "available" ||
+          target.status === "download_only" ||
           target.status === "unavailable"))
     ) {
       setPendingSwitch(null);
@@ -1575,7 +1581,8 @@ function Library({
     !offline &&
     !readOnly &&
     Boolean(status) &&
-    (entry.status === "loaded" || entry.status === "idle") &&
+    (entry.status === "loaded" ||
+      (entry.status === "idle" && entry.model.fit !== "none")) &&
     !isModelSelected(entry);
 
   const renderModelGroup = (group: ModelCardGroup, inSpotlight = false) => {
@@ -1734,11 +1741,13 @@ function Library({
                       const reason =
                         failure.code === "LOCAL_MODEL_NO_ROOM"
                           ? loadNoRoomRefusalCopy(failure.refusal, t)
-                          : actionErrorCopy(
-                              failure.code,
-                              t,
-                              failure.refusal?.detail,
-                            );
+                          : failure.code === "LOCAL_MODEL_MEMORY_INSUFFICIENT"
+                            ? memoryInsufficientRefusalCopy(failure.refusal, t)
+                            : actionErrorCopy(
+                                failure.code,
+                                t,
+                                failure.refusal?.detail,
+                              );
                       return failedEntry
                         ? t(m.modelFailure, {
                             name: failedEntry.model.name,
@@ -1747,7 +1756,10 @@ function Library({
                         : reason;
                     })()}
                   </span>
-                  {failure.code === "LOCAL_MODEL_NO_ROOM" &&
+                  {(failure.code === "LOCAL_MODEL_NO_ROOM" ||
+                    (failure.code === "LOCAL_MODEL_MEMORY_INSUFFICIENT" &&
+                      (failedEntry?.status === "idle" ||
+                        failedEntry?.status === "failed"))) &&
                   failedEntry &&
                   !offline &&
                   !readOnly ? (
